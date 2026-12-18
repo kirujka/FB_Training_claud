@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ФБ Вход">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ФБ — тренажёр входа v1.1</title>
+<!-- Тренажёр входа ФБ v1.1 · данные — einstieg_data.js (build.js) · кэш sw.js: fb-einstieg-v1-1 · localStorage: fb-einstieg-v1 (только счётчики «знал/не знал») -->
+<style>
+:root{--bg:#faf9f7;--fg:#1a1915;--muted:#5c5850;--faint:#8b867c;--card:#fff;--line:#e6e2da;--acc:#0f766e;--acc-bg:#e6f4f1;
+  --u:#1d4ed8;--u-bg:#dbeafe;--s:#c2410c;--s-bg:#ffedd5;--e:#7e22ce;--e-bg:#f3e8ff;
+  --g:#15803d;--g-bg:#e3f5e8;--y:#a16207;--y-bg:#fdf3d7;--r:#b91c1c;--r-bg:#fdecec}
+@media(prefers-color-scheme:dark){:root{--bg:#16150f;--fg:#f2efe8;--muted:#a8a296;--faint:#7a7568;--card:#211f18;--line:#332f26;--acc:#5eead4;--acc-bg:#123a35;
+  --u:#93c5fd;--u-bg:#172f55;--s:#fdba74;--s-bg:#3d1f0c;--e:#d8b4fe;--e-bg:#2e1a44;
+  --g:#4ade80;--g-bg:#12301c;--y:#facc15;--y-bg:#332908;--r:#f87171;--r-bg:#3a1616}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+h1{font-size:22px;margin:0 0 2px}.ver{font-size:12px;font-weight:700;background:var(--acc-bg);color:var(--acc);padding:2px 8px;border-radius:5px;vertical-align:3px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.schema{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--muted);padding:8px 13px;border-radius:9px;font:600 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.hidden{display:none!important}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:5px 11px;border-radius:16px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.lbl{font-size:12.5px;color:var(--faint)}
+.q{width:100%;max-width:360px;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.hint{font-size:14px;color:var(--muted);margin:0 0 10px}
+/* выделение */
+.u,.s{border-radius:4px;padding:0 3px;font-weight:600}
+.u{background:var(--u-bg);color:var(--u)}.s{background:var(--s-bg);color:var(--s)}
+.e{background:var(--e-bg);color:var(--e);border-radius:4px;padding:0 4px;font-weight:700}
+.plain .u,.plain .s{background:none;color:inherit;font-weight:inherit;padding:0}
+/* группы и темы */
+.gh{margin:18px 0 6px;padding:8px 12px;border-radius:10px;font-weight:700;font-size:15px}
+.gh small{display:block;font-weight:400;font-size:13px;margin-top:2px;color:var(--fg)}
+.gh.zg{background:var(--g-bg);color:var(--g)}.gh.zy{background:var(--y-bg);color:var(--y)}.gh.zr{background:var(--r-bg);color:var(--r)}
+.gh.sub2{background:none;border-left:4px solid currentColor;border-radius:0;margin:12px 0 4px;padding:3px 10px}
+details.th{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+details.th>summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+details.th>summary::-webkit-details-marker{display:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;align-self:center}
+.dot.zg{background:var(--g)}.dot.zy{background:var(--y)}.dot.zr{background:var(--r)}
+.tt{font-weight:700}.tr{color:var(--muted);font-size:14px}
+.bd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--line);color:var(--muted);white-space:nowrap}
+.bd.hot{background:var(--acc-bg);color:var(--acc)}
+.det{padding:4px 12px 12px;border-top:1px dashed var(--line)}
+.txt{font-size:15.5px;line-height:1.65;margin:8px 0}
+.ex{font-size:12px;color:var(--faint)}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:8px 0}
+.col{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px}
+.col h4{margin:0 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.col.cu h4{color:var(--u)}.col.cs h4{color:var(--s)}.col.ce h4{color:var(--e)}
+.big{font-size:17px;font-weight:700}
+.why{color:var(--muted);font-size:13px;margin-top:3px}
+.alt{font-size:13px;color:var(--muted);margin-top:3px}
+.cand{color:var(--faint)}
+.typ{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px}
+.typ.A{background:var(--g-bg);color:var(--g)}.typ.Z{background:var(--y-bg);color:var(--y)}.typ.E{background:var(--e-bg);color:var(--e)}
+.sent{background:var(--acc-bg);border-radius:9px;padding:8px 11px;margin-top:8px}
+.sent .de{font-weight:600}.sent .ru{color:var(--muted);font-size:14px}
+.note{font-size:13.5px;border-radius:8px;padding:6px 10px;margin-top:8px}
+.note.zg{background:var(--g-bg)}.note.zy{background:var(--y-bg)}.note.zr{background:var(--r-bg)}
+.comp{font-size:12px}
+/* тренажёр */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.prog{font-size:13px;color:var(--muted);margin-bottom:6px}
+.fld{margin:10px 0}.fld label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.fld.fu label{color:var(--u)}.fld.fs label{color:var(--s)}
+.inp{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;width:100%;max-width:340px}
+.uopts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.uopts button{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:14px;border:1px solid var(--u);background:none;color:var(--u);cursor:pointer}
+.uopts button.on{background:var(--u);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.btn.sec{background:none;color:var(--acc)}
+.btn.ok{background:var(--g);border-color:var(--g)}.btn.bad{background:var(--r);border-color:var(--r)}
+.res{margin-top:10px}
+.rl{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.mk{font-weight:800}.mk.y{color:var(--g)}.mk.n{color:var(--r)}.mk.c{color:var(--y)}
+/* пары */
+.pr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.pn{font-size:12px;color:var(--faint);margin-bottom:4px}.pp{display:flex;gap:6px;flex-wrap:wrap}
+table.pt{width:100%;border-collapse:collapse;font-size:14px}
+.pt td,.pt th{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.pt th{font-size:12px;color:var(--faint)}
+.pc{cursor:pointer;border-radius:6px;padding:4px 8px;display:inline-block;font-size:14.5px}
+.pc.zg{background:var(--g-bg)}.pc.zy{background:var(--y-bg)}.pc.zr{background:var(--r-bg);text-decoration:line-through;text-decoration-color:var(--r)}
+/* правила */
+table.rt{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 14px}
+.rt td,.rt th{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.rt th{font-size:12px;color:var(--faint)}
+.rt .u{white-space:nowrap}
+h2{font-size:17px;margin:20px 0 8px}
+.muted{color:var(--muted);font-size:14px}
+@media(max-width:700px){.wrap{padding:14px 12px 70px}.cols{grid-template-columns:1fr}.txt{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ФБ — тренажёр входа <span class="ver" id="ver"></span></h1>
+<p class="sub">Блок 2 Forumsbeitrag: переделываешь тему задания в одно предложение · все темы с экзаменов (список от 12.12.2026)</p>
+<div class="schema">Im Team wird über <span class="u">[что меняют]</span> in Sachen <span class="s">[тема — одно слово]</span> gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber.
+ <div class="muted" style="margin-top:4px"><span class="u">синим</span> — слова задания, на которые опираешься для über · <span class="s">оранжевым</span> — для in Sachen · <span class="e">фиолетовым</span> — что вписываешь сам</div></div>
+
+<div class="tabs">
+  <button class="tab on" data-t="themen">Темы</button>
+  <button class="tab" data-t="trainer">Тренажёр</button>
+  <button class="tab" data-t="paare">Пары экзамена</button>
+  <button class="tab" data-t="regeln">Как переделывать</button>
+</div>
+
+<section id="themen">
+  <div class="ctrl"><span class="lbl">Зона:</span>
+    <button class="chip on" data-z="all">все</button><button class="chip" data-z="g">🟢 зелёная</button>
+    <button class="chip" data-z="y">🟡 жёлтая</button><button class="chip" data-z="r">🔴 красная</button></div>
+  <div class="ctrl"><span class="lbl">Порядок:</span>
+    <button class="chip on" data-o="grp">по группам</button><button class="chip" data-o="freq">частые в 2026 сначала</button>
+    <span class="lbl">·</span><button class="chip" id="openAll">раскрыть все</button></div>
+  <div class="ctrl"><input class="q" id="tq" type="search" placeholder="поиск: слово задания, тема, перевод"></div>
+  <p class="hint">Нажми на тему — откроется разбор: задание с подсветкой, что пишешь после über и in Sachen, что вписываешь сам, готовое предложение.</p>
+  <div id="tBody"></div>
+</section>
+
+<section id="trainer" class="hidden">
+  <div class="ctrl"><span class="lbl">Темы:</span>
+    <button class="chip on" data-tz="g">🟢</button><button class="chip on" data-tz="y">🟡</button><button class="chip" data-tz="r">🔴</button>
+    <span class="lbl">· порядок:</span>
+    <button class="chip on" data-tm="freq">частые сначала</button><button class="chip" data-tm="rand">вперемешку</button><button class="chip" data-tm="bad">мои ошибки</button></div>
+  <div class="prog" id="tProg"></div>
+  <div class="card" id="tCard"></div>
+  <p class="hint">Как тренироваться: прочитай задание → найди сам опорные слова → выбери слово после über → впиши слово после in Sachen → «Проверить». «💡 Опоры» подсвечивает, на что смотреть. Счётчики «знал / не знал» хранятся только в этом браузере.</p>
+  <div class="ctrl"><button class="chip" id="tReset">сбросить счётчики</button></div>
+</section>
+
+<section id="paare" class="hidden">
+  <p class="hint">На экзамене две темы — выбираешь одну. Зачёркнуто красным — лучше не брать. Нажми на тему — откроется её разбор.</p>
+  <div class="ctrl"><span class="lbl">Порядок:</span><button class="chip on" data-po="nr">по номеру</button><button class="chip" data-po="freq">частые в 2026 сначала</button></div>
+  <div id="pBody"></div>
+</section>
+
+<section id="regeln" class="hidden"><div id="rBody"></div></section>
+</div>
+
+<script src="einstieg_data.js?v=1.1"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G=Object.fromEntries(GRUPPEN.map(g=>[g.id,g]));
+const zoneOf=t=>G[t.g].zone;
+const byId=Object.fromEntries(THEMEN.map(t=>[t.id,t]));
+const hl=txt=>esc(txt).replace(/\{u:([^}]*)\}/g,'<span class="u">$1</span>').replace(/\{s:([^}]*)\}/g,'<span class="s">$1</span>');
+const spans=(txt,k)=>[...txt.matchAll(new RegExp('\\{'+k+':([^}]*)\\}','g'))].map(m=>m[1]);
+const TYP={A:'из задания',Z:'складываешь',E:'своё слово'};
+const tail=t=>t.g==='Y4'?'… und ich bin ehrlich gesagt ziemlich sauer darüber. <span class="muted">(или: … ziemlich skeptisch.)</span>':'… und ich bin ehrlich gesagt ziemlich sauer darüber.';
+$('#ver').textContent='v'+DATA_VERSION;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===id));
+  ['themen','trainer','paare','regeln'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0);}
+
+/* ── разбор одной темы ── */
+function satz(t){return `<div class="sent"><div class="de">Im Team wird über <span class="u">${esc(t.u)}</span> in Sachen <span class="s">${esc(t.s)}</span> gestritten, ${tail(t).replace('… ','')}</div>
+  <div class="ru">В команде спорят ${esc(t.uRu)} в вопросе ${esc(t.sru)}, и я, честно говоря, довольно зол из-за этого.</div></div>`;}
+function alts(list){ if(!list.length) return ''; return '<div class="alt">тоже можно: '+list.map(a=>a.startsWith('?')?`<span class="cand">${esc(a.slice(2))} (кандидат, корректор не утвердил)</span>`:`<b>${esc(a)}</b>`).join(' · ')+'</div>'; }
+function detail(t){
+  const z=zoneOf(t), uo=spans(t.txt,'u'), so=spans(t.txt,'s');
+  const eigen=[];
+  eigen.push(t.uEigen?`<span class="e">${esc(t.u)}</span> — такого слова в задании нет`:`<span class="e">${esc(t.u)}</span> — слово почти есть в задании, просто поставь его`);
+  if(t.st==='A') eigen.push(`<span class="s">${esc(t.s)}</span> — берёшь из задания, но без артикля и в начальной форме`);
+  else eigen.push(`<span class="e">${esc(t.s)}</span> — ${t.st==='Z'?'складываешь из слов задания':'своё слово'}: ${esc(t.sw)}`);
+  const grp=G[t.g];
+  return `<div class="txt">${hl(t.txt)}</div><div class="ex">экзамены: ${t.paare.join(', ')} · дат в списке: ${t.n}, из них в 2026: ${t.n26}${t.comp?' · 💶 в задании есть компенсация':''}</div>
+  <div class="cols">
+   <div class="col cu"><h4>über [ ]</h4><div class="lbl">опора в задании:</div>${uo.map(w=>`<span class="u">${esc(w)}</span>`).join(' ')}
+     <div class="lbl" style="margin-top:6px">пишешь:</div><div class="big u" style="display:inline-block">${esc(t.u)}</div>${alts(t.ua)}<div class="why">${esc(t.uw)}</div></div>
+   <div class="col cs"><h4>in Sachen [ ]</h4><div class="lbl">опора в задании:</div>${so.map(w=>`<span class="s">${esc(w)}</span>`).join(' ')}
+     <div class="lbl" style="margin-top:6px">пишешь:<span class="typ ${t.st}">${TYP[t.st]}</span></div><div class="big s" style="display:inline-block">${esc(t.s)}</div>${alts(t.sa)}<div class="why">${esc(t.sw)}</div></div>
+   <div class="col ce"><h4>вставить самому</h4>${eigen.map(x=>`<div style="margin-bottom:4px">${x}</div>`).join('')}
+     <div class="why">рамка — всегда одна: Im Team wird über … in Sachen … gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber.</div></div>
+  </div>${satz(t)}
+  ${(z!=='g'||t.note)?`<div class="note z${z}">${z!=='g'?`<b>${esc(grp.titel)}:</b> ${esc(grp.text)}`:''}${t.note?`${z!=='g'?'<br>':''}${esc(t.note)}`:''}</div>`:''}`;
+}
+function row(t,open){const z=zoneOf(t);
+  return `<details class="th" id="th-${t.id}"${open?' open':''}><summary><span class="dot z${z}"></span><span class="tt">${esc(t.de)}</span><span class="tr">${esc(t.ru)}</span>
+   <span class="bd${t.n26>=10?' hot':''}" title="дат в списке / из них в 2026">${t.n} · 2026: ${t.n26}</span>${t.comp?'<span class="comp" title="есть компенсация">💶</span>':''}</summary><div class="det">${detail(t)}</div></details>`;}
+
+/* ── вкладка «Темы» ── */
+let tZone='all',tOrd='grp',tAll=false;
+function renderThemen(){
+  const q=$('#tq').value.trim().toLowerCase();
+  const ok=t=>(tZone==='all'||zoneOf(t)===tZone)&&(!q||(t.de+' '+t.ru+' '+t.txt+' '+t.s+' '+t.u).toLowerCase().includes(q));
+  let h='';
+  if(tOrd==='freq'){ const L=THEMEN.filter(ok).sort((a,b)=>b.n26-a.n26||b.n-a.n); h=L.map(t=>row(t,tAll)).join('')||'<p class="muted">Ничего не найдено.</p>'; }
+  else for(const top of GRUPPEN.filter(g=>g.id.length===1)){
+    const subs=GRUPPEN.filter(g=>g.id.length>1&&g.id[0]===top.id); const all=THEMEN.filter(t=>t.g[0]===top.id&&ok(t));
+    if(!all.length) continue;
+    h+=`<div class="gh z${top.zone}">${esc(top.titel)} — ${all.length}<small>${esc(top.text)}</small></div>`;
+    for(const sg of subs){ const L=all.filter(t=>t.g===sg.id).sort((a,b)=>b.n26-a.n26||b.n-a.n); if(!L.length) continue;
+      h+=`<div class="gh sub2 z${top.zone}">${esc(sg.titel)} — ${L.length}<small>${esc(sg.text)}</small></div>`+L.map(t=>row(t,tAll)).join(''); }
+  }
+  $('#tBody').innerHTML=h||'<p class="muted">Ничего не найдено.</p>';
+}
+document.querySelectorAll('[data-z]').forEach(c=>c.onclick=()=>{tZone=c.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.classList.toggle('on',x===c));renderThemen();});
+document.querySelectorAll('[data-o]').forEach(c=>c.onclick=()=>{tOrd=c.dataset.o;document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x===c));renderThemen();});
+$('#openAll').onclick=()=>{tAll=!tAll;$('#openAll').classList.toggle('on',tAll);$('#openAll').textContent=tAll?'свернуть все':'раскрыть все';renderThemen();};
+$('#tq').oninput=renderThemen;
+function openTheme(id){ show('themen'); tZone='all'; $('#tq').value=''; document.querySelectorAll('[data-z]').forEach(x=>x.classList.toggle('on',x.dataset.z==='all')); renderThemen();
+  const d=document.getElementById('th-'+id); if(d){d.open=true; d.scrollIntoView({block:'start'});} }
+
+/* ── тренажёр ── */
+const KEY='fb-einstieg-v1'; let ST={};
+try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){ST={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}};
+const norm=s=>String(s||'').toLowerCase().replace(/^\s*(die|der|das)\s+/,'').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[\s\-–.]/g,'');
+const UOPTS=['die Pflicht','die Änderung','die Erhöhung','die Senkung','die Verlängerung','die Verkürzung'];
+let trZ=new Set(['g','y']),trM='freq',queue=[],qi=0,cur=null,chosenU='',checked=false;
+function buildQueue(){
+  let L=THEMEN.filter(t=>trZ.has(zoneOf(t)));
+  if(trM==='bad') L=L.filter(t=>ST[t.id]&&ST[t.id].bad>0).sort((a,b)=>(ST[b.id].bad-ST[b.id].ok)-(ST[a.id].bad-ST[a.id].ok));
+  else if(trM==='rand') L=L.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  else L=L.sort((a,b)=>b.n26-a.n26||b.n-a.n);
+  queue=L; qi=0; next(0);
+}
+function next(step){ qi=Math.min(Math.max(qi+step,0),Math.max(queue.length-1,0)); cur=queue[qi]; chosenU=''; checked=false; renderCard(); }
+function renderCard(){
+  const known=THEMEN.filter(t=>trZ.has(zoneOf(t))&&ST[t.id]&&ST[t.id].ok>0&&ST[t.id].ok>=ST[t.id].bad).length;
+  const tot=THEMEN.filter(t=>trZ.has(zoneOf(t))).length;
+  $('#tProg').textContent=queue.length?`Карточка ${qi+1} из ${queue.length} · знаю: ${known} из ${tot}`:'';
+  if(!cur){ $('#tCard').innerHTML=trM==='bad'?'<p class="muted">Ошибок пока нет — выбери другой порядок.</p>':'<p class="muted">Выбери хотя бы одну зону.</p>'; return; }
+  const t=cur, z=zoneOf(t), s=ST[t.id]||{ok:0,bad:0};
+  $('#tCard').innerHTML=`<div class="lbl"><span class="dot z${z}" style="display:inline-block;margin-right:5px"></span>${esc(G[t.g].titel)} · экзамены ${t.paare.join(', ')} · было: ✓${s.ok} ✗${s.bad}</div>
+   <div class="big" style="margin:4px 0">Thema: „${esc(t.de)}“</div>
+   <div class="txt plain" id="cTxt">${hl(t.txt)}</div>
+   <div class="fld fu"><label>Im Team wird über …</label><div class="uopts">${UOPTS.map(o=>`<button data-u="${o}">${o}</button>`).join('')}</div></div>
+   <div class="fld fs"><label>… in Sachen</label><input class="inp" id="cS" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="одно слово без артикля"> <span class="muted">gestritten …</span></div>
+   <div class="btns"><button class="btn sec" id="cHint">💡 Опоры</button><button class="btn" id="cCheck">Проверить</button>
+     <button class="btn sec" id="cPrev">←</button><button class="btn sec" id="cNext">→</button></div><div class="res" id="cRes"></div>`;
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{chosenU=b.dataset.u;document.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b));});
+  $('#cHint').onclick=()=>$('#cTxt').classList.remove('plain');
+  $('#cCheck').onclick=check; $('#cPrev').onclick=()=>next(-1); $('#cNext').onclick=()=>next(1);
+  $('#cS').onkeydown=e=>{if(e.key==='Enter')check();};
+}
+function check(){
+  if(checked) return; checked=true; const t=cur;
+  $('#cTxt').classList.remove('plain');
+  const uOk=norm(chosenU)===norm(t.u), uAlt=t.ua.find(a=>norm(a.replace(/^\?\s*/,''))===norm(chosenU));
+  const sv=$('#cS').value, sOk=[t.s,...t.sa].some(a=>norm(a)===norm(sv)&&sv.trim());
+  const mU=!chosenU?'<span class="mk n">—</span> не выбрано':uOk?'<span class="mk y">✓</span>':uAlt?(uAlt.startsWith('?')?'<span class="mk c">≈</span> кандидат (корректор не утвердил)':'<span class="mk y">✓</span> тоже можно'):'<span class="mk n">✗</span> '+esc(chosenU);
+  const mS=!sv.trim()?'<span class="mk n">—</span> не вписано':sOk?'<span class="mk y">✓</span>':'<span class="mk n">✗</span> '+esc(sv)+(/^(die|der|das)\s/i.test(sv.trim())?' (без артикля!)':'');
+  $('#cRes').innerHTML=`<div class="rl"><b>über:</b> ${mU} → <span class="u">${esc(t.u)}</span> <span class="why">${esc(t.uw)}</span></div>
+   <div class="rl"><b>in Sachen:</b> ${mS} → <span class="s">${esc(t.s)}</span>${t.sa.length?' <span class="muted">(или '+t.sa.map(esc).join(', ')+')</span>':''} <span class="typ ${t.st}">${TYP[t.st]}</span> <span class="why">${esc(t.sw)}</span></div>
+   ${satz(t)}${t.g[0]!=='G'?`<div class="note z${zoneOf(t)}"><b>${esc(G[t.g].titel)}:</b> ${esc(G[t.g].text)}</div>`:''}
+   <div class="btns"><button class="btn ok" id="cOk">Знал ✓</button><button class="btn bad" id="cBad">Повторить ✗</button></div>`;
+  const mark=k=>{ST[t.id]=ST[t.id]||{ok:0,bad:0};ST[t.id][k]++;save();next(1);};
+  $('#cOk').onclick=()=>mark('ok'); $('#cBad').onclick=()=>mark('bad');
+}
+document.querySelectorAll('[data-tz]').forEach(c=>c.onclick=()=>{const z=c.dataset.tz; trZ.has(z)?trZ.delete(z):trZ.add(z); c.classList.toggle('on',trZ.has(z)); buildQueue();});
+document.querySelectorAll('[data-tm]').forEach(c=>c.onclick=()=>{trM=c.dataset.tm;document.querySelectorAll('[data-tm]').forEach(x=>x.classList.toggle('on',x===c));buildQueue();});
+$('#tReset').onclick=()=>{ if(confirmReset()){ST={};save();buildQueue();} };
+let resetArmed=false; function confirmReset(){ if(resetArmed){resetArmed=false;$('#tReset').textContent='сбросить счётчики';return true;} resetArmed=true;$('#tReset').textContent='нажми ещё раз — сбросить';setTimeout(()=>{resetArmed=false;$('#tReset').textContent='сбросить счётчики';},3000);return false; }
+
+/* ── пары ── */
+let pOrd='nr';
+function cell(id){ if(!id) return '<span class="muted">нет текста задания</span>'; const t=byId[id], z=zoneOf(t);
+  return `<span class="pc z${z}" data-open="${id}">${z==='g'?'🟢':z==='y'?'🟡':'🔴'} ${esc(t.de)}</span>`; }
+function renderPaare(){
+  const L=[...PAARE].sort(pOrd==='nr'?(a,b)=>a.nr.localeCompare(b.nr):(a,b)=>b.n26-a.n26||b.n-a.n);
+  $('#pBody').innerHTML=L.map(p=>`<div class="pr"><div class="pn">№ ${p.nr} · дат в списке: ${p.n} · в 2026: ${p.n26}</div><div class="pp">${cell(p.a)}${cell(p.b)}</div></div>`).join('');
+  document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openTheme(x.dataset.open));
+}
+document.querySelectorAll('[data-po]').forEach(c=>c.onclick=()=>{pOrd=c.dataset.po;document.querySelectorAll('[data-po]').forEach(x=>x.classList.toggle('on',x===c));renderPaare();});
+
+/* ── правила ── */
+function renderRegeln(){
+  const cntU=u=>THEMEN.filter(t=>t.u===u).length;
+  const SIG=[['die Pflicht','sollen / müssen / verpflichtet / Pflicht + новое действие для нас (teilnehmen, tragen, bezahlen, arbeiten)','обязанность'],
+   ['die Änderung','nicht mehr · nur noch · statt / stattdessen / anstelle · verboten · abgeschafft · geschlossen · dürfen nicht · новое правило','изменение — ДЖОКЕР'],
+   ['die Erhöhung','mehr · zusätzlich · erhöht','повышение ↑'],['die Senkung','weniger · maximal · begrenzen · verringert · nicht mehr so viel','снижение ↓'],
+   ['die Verlängerung','länger · verlängern · rund um die Uhr · 10 Stunden','продление (время)'],['die Verkürzung','kürzer · verkürzt · weniger Stunden','сокращение (время)']];
+  const freqS={}; THEMEN.forEach(t=>{freqS[t.s]=(freqS[t.s]||0)+1;});
+  const topS=Object.entries(freqS).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]);
+  const typN=k=>THEMEN.filter(t=>t.st===k).length;
+  $('#rBody').innerHTML=`
+  <h2>1. über [ ] — что меняют: 6 слов на все темы</h2>
+  <p class="muted">Смотришь в задании на <span class="u">сигнальные слова</span> и выбираешь одно из шести. Если сомневаешься — <b>die Änderung</b>: подходит почти всегда.</p>
+  <table class="rt"><tr><th>пишешь</th><th>сигнал в задании</th><th>перевод</th><th>тем</th></tr>
+   ${SIG.map(s=>`<tr><td><span class="u">${s[0]}</span></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td><td>${cntU(s[0])}</td></tr>`).join('')}</table>
+  <p class="muted">И sollen, и nicht mehr в одном задании? Смотри, что главное: <b>новое действие для нас</b> → die Pflicht; <b>что-то отнимают или меняют порядок</b> → die Änderung. Ни то, ни другое не будет ошибкой.<br>
+  Ловушка: после über — Akkusativ, но у всех шести слов женский род → <b>die</b> не меняется (über die Pflicht). По-русски «спорят <i>об</i> обязанности» (предложный падеж) — не переноси его в немецкий.</p>
+
+  <h2>2. in Sachen [ ] — тема одним словом, без артикля</h2>
+  <table class="rt"><tr><th>способ</th><th>как</th><th>примеры</th><th>тем</th></tr>
+   <tr><td><span class="typ A">из задания</span></td><td>берёшь одно существительное из задания, в начальной форме</td><td>Überstunden · Kantine · Homeoffice · Gleitzeit · Urlaub (не Urlaubs) · Betriebsausflug (не Betriebsausflugs)</td><td>${typN('A')}</td></tr>
+   <tr><td><span class="typ Z">складываешь</span></td><td>склеиваешь два слова задания в одно составное или делаешь сущ. из глагола/прил.</td><td>Handy + Nutzung → Handynutzung · Samstag + s + Arbeit → Samstagsarbeit · parken + Kosten → Parkkosten · erreichbar → Erreichbarkeit · essen → das Essen</td><td>${typN('Z')}</td></tr>
+   <tr><td><span class="typ E">своё слово</span></td><td>обобщаешь: «что это вообще за тема?»</td><td>Workshop / Seminar / Training → Weiterbildung · Aufgaben → Arbeitsbelastung · Schreibtisch → Arbeitsplätze · Englisch → Sprache · fleischlose Gerichte → Ernährung</td><td>${typN('E')}</td></tr></table>
+  <p class="muted">Ловушки: <b>без артикля</b> (in Sachen Weiterbildung, ❌ in Sachen der Weiterbildung) — по-русски «в вопросе <i>повышения квалификации</i>» тянет поставить падеж, а в немецком после in Sachen слово стоит голым. <b>Одно слово</b>, не кусок задания. Составное слово пишется слитно: Laptopversicherung, Wochenendarbeit.</p>
+  <h2>Слова после in Sachen, которые повторяются</h2>
+  <div class="card">${topS.map(([s,n])=>`<span class="s">${esc(s)}</span> ×${n}`).join(' · ')}</div>
+
+  <h2>3. Вторая половина — хвост учителя</h2>
+  <table class="rt"><tr><td>… und ich bin ehrlich gesagt ziemlich <b>sauer darüber</b>.</td><td>основное — все зелёные и жёлтые темы</td></tr>
+   <tr><td>… und ich bin ehrlich gesagt ziemlich <b>skeptisch</b>.</td><td>полезная цель (🟡 экология, здоровье) — <b>без darüber</b></td></tr>
+   <tr><td>… und ich bin ehrlich gesagt ziemlich <b>überrascht darüber</b>.</td><td>на всякий случай: фирма дарит, неожиданная мера</td></tr></table>
+  <p class="muted">Ловушка: <b>ich</b> обязательно — в первой части подлежащего нет («спорят вообще»), а во второй оно нужно: ❌ … gestritten, und bin sauer. Не пиши «das Thema „…“» и не переписывай задание целиком.</p>
+
+  <h2>4. Как устроены зоны</h2>
+  <div class="card">${GRUPPEN.map(g=>`<div class="${g.id.length===1?'gh z'+g.zone:'muted'}" style="${g.id.length===1?'margin:8px 0 4px':'padding:3px 0 3px 12px'}"><b>${esc(g.titel)}</b> — ${esc(g.text)}</div>`).join('')}</div>`;
+}
+
+renderThemen(); buildQueue(); renderPaare(); renderRegeln();
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
