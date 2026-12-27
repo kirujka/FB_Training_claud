@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>ФБ — тренажёр входа v1.1</title>
-<!-- Тренажёр входа ФБ v1.1 · данные — einstieg_data.js (build.js) · кэш sw.js: fb-einstieg-v1-1 · localStorage: fb-einstieg-v1 (только счётчики «знал/не знал») -->
+<title>ФБ — тренажёр входа v2.0</title>
+<!-- Тренажёр входа ФБ v2.0 · данные — einstieg_data.js (build.js) · кэш sw.js: fb-einstieg-v2-0 · localStorage: fb-einstieg-v1 (только счётчики «знал/не знал») -->
 <style>
 :root{--bg:#faf9f7;--fg:#1a1915;--muted:#5c5850;--faint:#8b867c;--card:#fff;--line:#e6e2da;--acc:#0f766e;--acc-bg:#e6f4f1;
   --u:#1d4ed8;--u-bg:#dbeafe;--s:#c2410c;--s-bg:#ffedd5;--e:#7e22ce;--e-bg:#f3e8ff;
@@ -85,6 +85,13 @@ details.th>summary::-webkit-details-marker{display:none}
 .btn.ok{background:var(--g);border-color:var(--g)}.btn.bad{background:var(--r);border-color:var(--r)}
 .res{margin-top:10px}
 .rl{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.tru{color:var(--muted);font-size:14px;margin:-2px 0 8px}
+.vb{color:var(--g);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.pt2{border-top:1px dashed var(--line);margin-top:7px;padding-top:7px}
+.skip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--line);color:var(--muted);white-space:nowrap}
+.ln{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.ln .h{font-size:13px;color:var(--faint);margin-bottom:3px}.ln .h b{color:var(--acc);cursor:pointer}
+.ln .de{font-weight:600}.ln .ru{color:var(--muted);font-size:14px}
 .mk{font-weight:800}.mk.y{color:var(--g)}.mk.n{color:var(--r)}.mk.c{color:var(--y)}
 /* пары */
 .pr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px}
@@ -107,12 +114,15 @@ h2{font-size:17px;margin:20px 0 8px}
 <body>
 <div class="wrap">
 <h1>ФБ — тренажёр входа <span class="ver" id="ver"></span></h1>
-<p class="sub">Блок 2 Forumsbeitrag: переделываешь тему задания в одно предложение · все темы с экзаменов (список от 12.12.2026)</p>
-<div class="schema">Im Team wird über <span class="u">[что меняют]</span> in Sachen <span class="s">[тема — одно слово]</span> gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber.
- <div class="muted" style="margin-top:4px"><span class="u">синим</span> — слова задания, на которые опираешься для über · <span class="s">оранжевым</span> — для in Sachen · <span class="e">фиолетовым</span> — что вписываешь сам</div></div>
+<p class="sub">Блок 2 Forumsbeitrag: переделываешь тему задания в два предложения · все темы с экзаменов (список от 12.12.2026)</p>
+<div class="schema">Im Team wird über <span class="u">[что меняют]</span> in Sachen <span class="s">[тема — одно слово]</span> gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber. <b>Mich ärgert, dass wir … <span class="vb">sollen / dürfen</span>.</b>
+ <div class="muted" style="margin-top:4px"><span class="u">синим</span> — слова задания, на которые опираешься для über · <span class="s">оранжевым</span> — для in Sachen · <span class="e">фиолетовым</span> — что вписываешь сам · <span class="vb">зелёным</span> — глагол, который уходит в конец</div></div>
 
 <div class="tabs">
   <button class="tab on" data-t="themen">Темы</button>
+  <button class="tab" data-t="top">ТОП-30</button>
+  <button class="tab" data-t="aer">Mich ärgert, dass …</button>
+  <button class="tab" data-t="folg">Mich ärgert Folgendes: …</button>
   <button class="tab" data-t="trainer">Тренажёр</button>
   <button class="tab" data-t="paare">Пары экзамена</button>
   <button class="tab" data-t="regeln">Как переделывать</button>
@@ -129,6 +139,10 @@ h2{font-size:17px;margin:20px 0 8px}
   <p class="hint">Нажми на тему — откроется разбор: задание с подсветкой, что пишешь после über и in Sachen, что вписываешь сам, готовое предложение.</p>
   <div id="tBody"></div>
 </section>
+
+<section id="top" class="hidden"></section>
+<section id="aer" class="hidden"></section>
+<section id="folg" class="hidden"></section>
 
 <section id="trainer" class="hidden">
   <div class="ctrl"><span class="lbl">Темы:</span>
@@ -150,7 +164,7 @@ h2{font-size:17px;margin:20px 0 8px}
 <section id="regeln" class="hidden"><div id="rBody"></div></section>
 </div>
 
-<script src="einstieg_data.js?v=1.1"></script>
+<script src="einstieg_data.js?v=2.0"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -164,11 +178,22 @@ const tail=t=>t.g==='Y4'?'… und ich bin ehrlich gesagt ziemlich sauer darüber
 $('#ver').textContent='v'+DATA_VERSION;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
 function show(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===id));
-  ['themen','trainer','paare','regeln'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0);}
+  ['themen','top','aer','folg','trainer','paare','regeln'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0);}
 
 /* ── разбор одной темы ── */
 function satz(t){return `<div class="sent"><div class="de">Im Team wird über <span class="u">${esc(t.u)}</span> in Sachen <span class="s">${esc(t.s)}</span> gestritten, ${tail(t).replace('… ','')}</div>
   <div class="ru">В команде спорят ${esc(t.uRu)} в вопросе ${esc(t.sru)}, и я, честно говоря, довольно зол из-за этого.</div></div>`;}
+/* ── v2: «Mich ärgert» и блок 6 ── */
+const cap=x=>x[0].toUpperCase()+x.slice(1);
+const aeD=t=>`Mich ärgert, dass ${esc(t.ae.sub)} ${esc(t.ae.mid)} <span class="vb">${esc(t.ae.vb)}</span>${esc(t.ae.post)}.`;
+const aeF=t=>`Mich ärgert Folgendes: ${esc(cap(t.ae.sub))} <span class="vb">${esc(t.ae.vb)}</span> ${esc(t.ae.mid)}${esc(t.ae.post)}.`;
+const aeDr=t=>`Меня злит, что ${esc(t.ae.ru)}.`, aeFr=t=>`Меня злит следующее: ${esc(t.ae.ru)}.`;
+const SKIP='<span class="skip">можно пропустить</span>';
+const b6D=t=>`Und was mir noch Kopfzerbrechen bereitet, ist <span class="e">${esc(t.b6[0])}</span>. Das könnte zu Unzufriedenheit im Team führen.`;
+const b6R=t=>`И что ещё доставляет мне головную боль, так это ${esc(t.b6[1])}. Это могло бы привести к недовольству в команде.`;
+function extra(t){ if(!t.ae) return '';
+  return `<div class="sent"><div class="lbl">сразу после «sauer darüber.» ${t.ae.skip?SKIP:''}</div><div class="de">${aeD(t)}</div><div class="ru">${aeDr(t)}</div>
+   <div class="pt2"><div class="lbl">позже, в блоке 6</div><div class="de">${b6D(t)}</div><div class="ru">${b6R(t)}</div></div></div>`; }
 function alts(list){ if(!list.length) return ''; return '<div class="alt">тоже можно: '+list.map(a=>a.startsWith('?')?`<span class="cand">${esc(a.slice(2))} (кандидат, корректор не утвердил)</span>`:`<b>${esc(a)}</b>`).join(' · ')+'</div>'; }
 function detail(t){
   const z=zoneOf(t), uo=spans(t.txt,'u'), so=spans(t.txt,'s');
@@ -177,7 +202,7 @@ function detail(t){
   if(t.st==='A') eigen.push(`<span class="s">${esc(t.s)}</span> — берёшь из задания, но без артикля и в начальной форме`);
   else eigen.push(`<span class="e">${esc(t.s)}</span> — ${t.st==='Z'?'складываешь из слов задания':'своё слово'}: ${esc(t.sw)}`);
   const grp=G[t.g];
-  return `<div class="txt">${hl(t.txt)}</div><div class="ex">экзамены: ${t.paare.join(', ')} · дат в списке: ${t.n}, из них в 2026: ${t.n26}${t.comp?' · 💶 в задании есть компенсация':''}</div>
+  return `<div class="txt">${hl(t.txt)}</div><div class="tru">${hl(t.tru)}</div><div class="ex">экзамены: ${t.paare.join(', ')} · дат в списке: ${t.n}, из них в 2026: ${t.n26}${t.comp?' · 💶 в задании есть компенсация':''}</div>
   <div class="cols">
    <div class="col cu"><h4>über [ ]</h4><div class="lbl">опора в задании:</div>${uo.map(w=>`<span class="u">${esc(w)}</span>`).join(' ')}
      <div class="lbl" style="margin-top:6px">пишешь:</div><div class="big u" style="display:inline-block">${esc(t.u)}</div>${alts(t.ua)}<div class="why">${esc(t.uw)}</div></div>
@@ -185,7 +210,7 @@ function detail(t){
      <div class="lbl" style="margin-top:6px">пишешь:<span class="typ ${t.st}">${TYP[t.st]}</span></div><div class="big s" style="display:inline-block">${esc(t.s)}</div>${alts(t.sa)}<div class="why">${esc(t.sw)}</div></div>
    <div class="col ce"><h4>вставить самому</h4>${eigen.map(x=>`<div style="margin-bottom:4px">${x}</div>`).join('')}
      <div class="why">рамка — всегда одна: Im Team wird über … in Sachen … gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber.</div></div>
-  </div>${satz(t)}
+  </div>${satz(t)}${extra(t)}
   ${(z!=='g'||t.note)?`<div class="note z${z}">${z!=='g'?`<b>${esc(grp.titel)}:</b> ${esc(grp.text)}`:''}${t.note?`${z!=='g'?'<br>':''}${esc(t.note)}`:''}</div>`:''}`;
 }
 function row(t,open){const z=zoneOf(t);
@@ -196,7 +221,7 @@ function row(t,open){const z=zoneOf(t);
 let tZone='all',tOrd='grp',tAll=false;
 function renderThemen(){
   const q=$('#tq').value.trim().toLowerCase();
-  const ok=t=>(tZone==='all'||zoneOf(t)===tZone)&&(!q||(t.de+' '+t.ru+' '+t.txt+' '+t.s+' '+t.u).toLowerCase().includes(q));
+  const ok=t=>(tZone==='all'||zoneOf(t)===tZone)&&(!q||(t.de+' '+t.ru+' '+t.txt+' '+t.tru+' '+(t.ae?t.ae.sub+' '+t.ae.mid+' '+t.ae.ru:'')+' '+t.s+' '+t.u).toLowerCase().includes(q));
   let h='';
   if(tOrd==='freq'){ const L=THEMEN.filter(ok).sort((a,b)=>b.n26-a.n26||b.n-a.n); h=L.map(t=>row(t,tAll)).join('')||'<p class="muted">Ничего не найдено.</p>'; }
   else for(const top of GRUPPEN.filter(g=>g.id.length===1)){
@@ -214,6 +239,31 @@ $('#openAll').onclick=()=>{tAll=!tAll;$('#openAll').classList.toggle('on',tAll);
 $('#tq').oninput=renderThemen;
 function openTheme(id){ show('themen'); tZone='all'; $('#tq').value=''; document.querySelectorAll('[data-z]').forEach(x=>x.classList.toggle('on',x.dataset.z==='all')); renderThemen();
   const d=document.getElementById('th-'+id); if(d){d.open=true; d.scrollIntoView({block:'start'});} }
+
+/* ── ТОП-30 ── */
+const byFreq=(a,b)=>b.n26-a.n26||b.n-a.n;
+const TOP=THEMEN.filter(t=>t.ae).sort(byFreq).slice(0,30);
+const head=(t,i)=>`<div class="h">${i?i+'. ':''}<b data-open="${t.id}">${esc(t.de)}</b> — ${esc(t.ru)} · 2026: ${t.n26} ${t.ae.skip?SKIP:''}</div>`;
+const topCard=(t,i)=>`<div class="ln">${head(t,i)}
+  <div class="de">Im Team wird über <span class="u">${esc(t.u)}</span> in Sachen <span class="s">${esc(t.s)}</span> gestritten, und ich bin ehrlich gesagt ziemlich sauer darüber. ${aeD(t)}</div>
+  <div class="ru">В команде спорят ${esc(t.uRu)} в вопросе ${esc(t.sru)}, и я, честно говоря, довольно зол из-за этого. ${aeDr(t)}</div>
+  <div class="pt2"><span class="lbl">блок 6: … bereitet, ist</span> <span class="e">${esc(t.b6[0])}</span> <span class="muted">— ${esc(t.b6[1])}</span></div></div>`;
+$('#top').innerHTML=`<p class="hint">30 самых частых тем 2026 года, без красной зоны. Начни с первых 15. Нажми на название — откроется задание с переводом и разбор.</p>
+ <div class="gh zg">Первые 15 — учи сначала</div>${TOP.slice(0,15).map((t,i)=>topCard(t,i+1)).join('')}
+ <div class="gh zy">Места 16–30</div>${TOP.slice(15).map((t,i)=>topCard(t,i+16)).join('')}`;
+
+/* ── вкладки «Mich ärgert» ── */
+function aeTab(id,de,ru,hint){ let all=true; const sec=$('#'+id);
+  const draw=()=>{ let h='';
+    for(const g of GRUPPEN.filter(g=>g.id.length>1&&g.zone!=='r')){ const L=THEMEN.filter(t=>t.g===g.id&&(all||!t.ae.skip)).sort(byFreq); if(!L.length) continue;
+      h+=`<div class="gh sub2 z${g.zone}">${esc(g.titel)} — ${L.length}</div>`+L.map(t=>`<div class="ln">${head(t)}<div class="de">${de(t)}</div><div class="ru">${ru(t)}</div></div>`).join(''); }
+    sec.innerHTML=`<p class="hint">${hint}</p><div class="ctrl"><button class="chip${all?' on':''}" data-a="1">все темы</button><button class="chip${all?'':' on'}" data-a="0">только где обязательно</button></div>`+h;
+    sec.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{all=b.dataset.a==='1';draw();}); bindOpen(sec); };
+  draw(); }
+const bindOpen=el=>el.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openTheme(x.dataset.open));
+bindOpen($('#top'));
+aeTab('aer',aeD,aeDr,'Основной вариант. После <b>dass</b> глагол <span class="vb">в самом конце</span>. «Можно пропустить» — тема понятна и без этого предложения.');
+aeTab('folg',aeF,aeFr,'Запасной вариант, показать корректору. После двоеточия — обычное предложение: глагол <span class="vb">на втором месте</span>.');
 
 /* ── тренажёр ── */
 const KEY='fb-einstieg-v1'; let ST={};
@@ -274,7 +324,7 @@ function cell(id){ if(!id) return '<span class="muted">нет текста за�
 function renderPaare(){
   const L=[...PAARE].sort(pOrd==='nr'?(a,b)=>a.nr.localeCompare(b.nr):(a,b)=>b.n26-a.n26||b.n-a.n);
   $('#pBody').innerHTML=L.map(p=>`<div class="pr"><div class="pn">№ ${p.nr} · дат в списке: ${p.n} · в 2026: ${p.n26}</div><div class="pp">${cell(p.a)}${cell(p.b)}</div></div>`).join('');
-  document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openTheme(x.dataset.open));
+  bindOpen($('#pBody'));
 }
 document.querySelectorAll('[data-po]').forEach(c=>c.onclick=()=>{pOrd=c.dataset.po;document.querySelectorAll('[data-po]').forEach(x=>x.classList.toggle('on',x===c));renderPaare();});
 
@@ -311,7 +361,18 @@ function renderRegeln(){
    <tr><td>… und ich bin ehrlich gesagt ziemlich <b>überrascht darüber</b>.</td><td>на всякий случай: фирма дарит, неожиданная мера</td></tr></table>
   <p class="muted">Ловушка: <b>ich</b> обязательно — в первой части подлежащего нет («спорят вообще»), а во второй оно нужно: ❌ … gestritten, und bin sauer. Не пиши «das Thema „…“» и не переписывай задание целиком.</p>
 
-  <h2>4. Как устроены зоны</h2>
+  <h2>4. «Mich ärgert, dass …» — объясняешь конкретно</h2>
+  <p class="muted">Берёшь суть из задания (6–10 слов): Alle Mitarbeiter → <b>wir</b>, ihre → <b>unsere</b>, глагол sollen / dürfen / müssen — <span class="vb">в самый конец</span>. Задание целиком не копируй.</p>
+  <table class="rt"><tr><th>задание</th><th>пишешь</th></tr>
+   <tr><td>Alle Mitarbeiter <b>sollen</b> am Samstag arbeiten.</td><td>Mich ärgert, dass wir am Samstag arbeiten <span class="vb">sollen</span>.</td></tr>
+   <tr><td>Alle Mitarbeiter <b>dürfen</b> ihre Handys nicht mehr benutzen.</td><td>Mich ärgert, dass wir unsere Handys nicht mehr benutzen <span class="vb">dürfen</span>.</td></tr></table>
+  <p class="muted">Ловушка: по-русски «что мы <i>должны</i> работать» — глагол в середине, поэтому тянет написать ❌ dass wir sollen arbeiten. И <b>dass</b> с двумя s: это «что», а не артикль das.</p>
+
+  <h2>5. Блок 6 — одна из четырёх вставок</h2>
+  <p class="muted">Und was mir noch Kopfzerbrechen bereitet, ist [вставка]. Das könnte zu Unzufriedenheit im Team führen. Без двоеточия и без Folgendes.</p>
+  <table class="rt">${[...new Map(THEMEN.filter(t=>t.b6).map(t=>[t.b6[0],t.b6[1]]))].map(([d,ru])=>[d,ru,THEMEN.filter(t=>t.b6&&t.b6[0]===d).length]).sort((a,b)=>b[2]-a[2]).map(x=>`<tr><td><span class="e">${esc(x[0])}</span></td><td>${esc(x[1])}</td><td>тем: ${x[2]}${x[2]===1?' (только Kurzarbeit, учить не обязательно)':''}</td></tr>`).join('')}</table>
+
+  <h2>6. Как устроены зоны</h2>
   <div class="card">${GRUPPEN.map(g=>`<div class="${g.id.length===1?'gh z'+g.zone:'muted'}" style="${g.id.length===1?'margin:8px 0 4px':'padding:3px 0 3px 12px'}"><b>${esc(g.titel)}</b> — ${esc(g.text)}</div>`).join('')}</div>`;
 }
 

@@ -1,6 +1,6 @@
 /* ФБ — тренажёр входа · сеть в первую очередь, без интернета — кэш. Удаляет только свои старые кэши (префикс fb-einstieg-).
    При обновлении данных поменяй CACHE (и ?v= в index.html). */
-var CACHE = 'fb-einstieg-v1-1';
+var CACHE = 'fb-einstieg-v2-0';
 var FILES = ['./', './index.html', './einstieg_data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
