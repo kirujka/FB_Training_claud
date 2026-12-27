@@ -1,7 +1,7 @@
-/* Тренажёр входа ФБ «Im Team wird über [ ] in Sachen [ ] gestritten» — данные v2.0 (27.12.2026: переводы заданий, «Mich ärgert …», блок 6).
+/* Тренажёр входа ФБ «Im Team wird über [ ] in Sachen [ ] gestritten» — данные v2.1 (27.12.2026: переводы заданий, «Mich ärgert …», блок 6).
    Источник: Forumsbeitrag und Beschwerde (Stand 12.12.2026), Alle Information (08.12.2026), B2_Statistik (12.12.2026).
    Собрано build.js из src/themen.js — руками не править. */
-const DATA_VERSION = "2.0";
+const DATA_VERSION = "2.1";
 const GRUPPEN = [
  {
   "id": "G",
@@ -13,7 +13,7 @@ const GRUPPEN = [
   "id": "G-T",
   "zone": "g",
   "titel": "ВРЕМЯ — суббота, вечера, выходные, курсы, на связи",
-  "text": "Блок 4: Каркас 1 «von den Mitarbeitern viel Freizeit …» или Каркас 2 zeitliche · блок 6: der Verlust unserer Freizeit."
+  "text": "Блок 4: Каркас 1 «von den Mitarbeitern viel Freizeit …» или Каркас 2 zeitliche · блок 6: der Verlust unserer Freizeit (если в блоке 4 уже есть Freizeit → der zusätzliche Stress)."
  },
  {
   "id": "G-G",
@@ -25,13 +25,13 @@ const GRUPPEN = [
   "id": "G-F",
   "zone": "g",
   "titel": "СВОБОДА — запреты, контроль, правила",
-  "text": "Блок 4: Каркас 1 strenge Kontrollen или Каркас 2 psychische · блок 6: die strenge Kontrolle · пример можно 5б-3."
+  "text": "Блок 4: Каркас 1 strenge Kontrollen или Каркас 2 psychische · блок 6: die strenge Kontrolle (если в блоке 4 уже есть Kontrollen → der zusätzliche Stress) · пример можно 5б-3."
  },
  {
   "id": "G-P",
   "zone": "g",
   "titel": "ФИРМА ТРАТИТ И ПЕРЕСТРАИВАЕТ — курсы, переезд, офис, онлайн",
-  "text": "Блок 4: Каркас 1 ★ (или Umstellung / Schulungen / Geduld) · блок 6: der hohe Aufwand."
+  "text": "Блок 4: Каркас 1 ★ (или Umstellung / Schulungen / Geduld) · блок 6: der zusätzliche Stress."
  },
  {
   "id": "G-S",
@@ -141,8 +141,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -273,8 +273,8 @@ const THEMEN = [
    "skip": true
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -664,8 +664,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1060,8 +1060,8 @@ const THEMEN = [
    "skip": true
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1100,8 +1100,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1140,8 +1140,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1518,8 +1518,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1708,8 +1708,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1874,8 +1874,8 @@ const THEMEN = [
    "skip": true
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -1945,8 +1945,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2166,8 +2166,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2254,8 +2254,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2337,8 +2337,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2545,8 +2545,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2659,8 +2659,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2851,8 +2851,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -2894,8 +2894,8 @@ const THEMEN = [
    "skip": true
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3021,8 +3021,8 @@ const THEMEN = [
    "skip": true
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3233,8 +3233,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3317,8 +3317,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3359,8 +3359,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3604,8 +3604,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3921,8 +3921,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -3994,8 +3994,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {
@@ -4036,8 +4036,8 @@ const THEMEN = [
    "skip": false
   },
   "b6": [
-   "der hohe Aufwand",
-   "большие затраты сил и времени"
+   "der zusätzliche Stress",
+   "дополнительный стресс"
   ]
  },
  {

@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>ФБ — тренажёр входа v2.0</title>
-<!-- Тренажёр входа ФБ v2.0 · данные — einstieg_data.js (build.js) · кэш sw.js: fb-einstieg-v2-0 · localStorage: fb-einstieg-v1 (только счётчики «знал/не знал») -->
+<title>ФБ — тренажёр входа v2.1</title>
+<!-- Тренажёр входа ФБ v2.1 · данные — einstieg_data.js (build.js) · кэш sw.js: fb-einstieg-v2-1 · localStorage: fb-einstieg-v1 (только счётчики «знал/не знал») -->
 <style>
 :root{--bg:#faf9f7;--fg:#1a1915;--muted:#5c5850;--faint:#8b867c;--card:#fff;--line:#e6e2da;--acc:#0f766e;--acc-bg:#e6f4f1;
   --u:#1d4ed8;--u-bg:#dbeafe;--s:#c2410c;--s-bg:#ffedd5;--e:#7e22ce;--e-bg:#f3e8ff;
@@ -164,7 +164,7 @@ h2{font-size:17px;margin:20px 0 8px}
 <section id="regeln" class="hidden"><div id="rBody"></div></section>
 </div>
 
-<script src="einstieg_data.js?v=2.0"></script>
+<script src="einstieg_data.js?v=2.1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -369,7 +369,7 @@ function renderRegeln(){
   <p class="muted">Ловушка: по-русски «что мы <i>должны</i> работать» — глагол в середине, поэтому тянет написать ❌ dass wir sollen arbeiten. И <b>dass</b> с двумя s: это «что», а не артикль das.</p>
 
   <h2>5. Блок 6 — одна из четырёх вставок</h2>
-  <p class="muted">Und was mir noch Kopfzerbrechen bereitet, ist [вставка]. Das könnte zu Unzufriedenheit im Team führen. Без двоеточия и без Folgendes.</p>
+  <p class="muted">Und was mir noch Kopfzerbrechen bereitet, ist [вставка]. Das könnte zu Unzufriedenheit im Team führen. Без двоеточия и без Folgendes. <b>Не повторяй блок 4:</b> если там уже есть Freizeit или Kontrollen, бери <b>der zusätzliche Stress</b> — это джокер, подходит всегда.</p>
   <table class="rt">${[...new Map(THEMEN.filter(t=>t.b6).map(t=>[t.b6[0],t.b6[1]]))].map(([d,ru])=>[d,ru,THEMEN.filter(t=>t.b6&&t.b6[0]===d).length]).sort((a,b)=>b[2]-a[2]).map(x=>`<tr><td><span class="e">${esc(x[0])}</span></td><td>${esc(x[1])}</td><td>тем: ${x[2]}${x[2]===1?' (только Kurzarbeit, учить не обязательно)':''}</td></tr>`).join('')}</table>
 
   <h2>6. Как устроены зоны</h2>
